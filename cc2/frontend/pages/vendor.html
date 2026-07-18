@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vendor Dashboard &mdash; Culture Connect</title>
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      <svg width="34" height="34" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="20" fill="#E8710A"/><path d="M20 8 C16 10 12 14 13 18 C14 22 18 23 20 26 C22 23 26 22 27 18 C28 14 24 10 20 8Z" fill="#fff" opacity="0.9"/><circle cx="20" cy="21" r="3" fill="#fff" opacity="0.95"/></svg>
+      Culture<span class="accent">Connect</span>
+    </a>
+    <ul class="nav-links" id="nav-links"><li><a href="/">Home</a></li><li><a href="/pages/explore.html">Explore</a></li><li><a href="/pages/vendor.html" class="active">Dashboard</a></li></ul>
+    <div class="nav-right">
+      <button class="theme-btn" onclick="Theme.toggle()"><span id="theme-icon">D</span></button>
+      <div id="nav-actions"></div>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+<div class="container" style="padding:2rem 0 3rem">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem">
+    <div><h2 style="margin-bottom:0.2rem">Vendor Dashboard</h2><p id="greet" style="color:var(--text3);font-size:0.86rem">Welcome!</p></div>
+    <div style="display:flex;gap:0.5rem">
+      <a href="/pages/add-place.html" class="btn btn-outline">+ Add Place</a>
+    </div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-card"><div><div class="stat-n" id="st-places">&mdash;</div><div class="stat-l">Places Added</div></div></div>
+    <div class="stat-card"><div><div class="stat-n" id="st-shops">&mdash;</div><div class="stat-l">My Shops</div></div></div>
+    <div class="stat-card"><div><div class="stat-n" id="st-items">&mdash;</div><div class="stat-l">Items Listed</div></div></div>
+    <div class="stat-card"><div><div class="stat-n" id="st-views">&mdash;</div><div class="stat-l">Total Views</div></div></div>
+    <div class="stat-card"><div class="stat-icon">&#11088;</div><div><div class="stat-n" id="st-rating">&mdash;</div><div class="stat-l">Avg Rating</div></div></div>
+  </div>
+
+  <div class="tab-bar">
+    <button type="button" class="tab-btn active" onclick="switchTab('shops')">My Shops</button>
+    <button type="button" class="tab-btn" onclick="switchTab('places')">My Places</button>
+    <button type="button" class="tab-btn" onclick="switchTab('profile')">Profile</button>
+  </div>
+
+  <div class="tab-pane active" id="tab-shops">
+    <div id="shops-list"><div class="loader"><div class="spinner"></div></div></div>
+  </div>
+
+  <div class="tab-pane" id="tab-places">
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Title</th><th>Category</th><th>City</th><th>Status</th><th>Views</th><th>Added</th><th>Actions</th></tr></thead>
+        <tbody id="places-body"><tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text3)">Loading&hellip;</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tab-pane" id="tab-profile">
+    <div class="info-box" style="padding:1.75rem;max-width:480px">
+      <h3 style="font-size:1rem;margin-bottom:1.1rem">Edit Profile</h3>
+      <div class="form-group"><label class="form-label">Full Name</label><input type="text" id="p-name" class="form-input"></div>
+      <div class="form-group"><label class="form-label">Bio</label><textarea id="p-bio" class="form-textarea" placeholder="Tell visitors about your business&hellip;"></textarea></div>
+      <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="/js/app.js"></script>
+<script>
+if(!Auth.isLoggedIn()||Auth.role()!=='vendor'){
+  toast('Vendor access required','error'); setTimeout(()=>window.location.href='/pages/login.html',800);
+}
+
+async function init(){
+  var user=Auth.getUser();
+  document.getElementById('greet').textContent='Welcome back, '+user.name+' &mdash; manage your shops and listings.';
+  document.getElementById('p-name').value=user.name||'';
+  var pr=await api.get('/auth/me');
+  if(pr.ok) document.getElementById('p-bio').value=pr.user.bio||'';
+  await loadStats(); await loadShops(); await loadPlaces();
+}
+
+async function loadStats(){
+  var res=await api.get('/vendor/stats');
+  if(!res.ok) return;
+  var d=res.data;
+  document.getElementById('st-places').textContent=d.total||0;
+  document.getElementById('st-shops').textContent=d.total_shops||0;
+  document.getElementById('st-items').textContent=d.total_items||0;
+  document.getElementById('st-views').textContent=fmtNum(d.views);
+  document.getElementById('st-rating').textContent=d.avg_rating||'&mdash;';
+}
+
+async function loadShops(){
+  var res=await api.get('/vendor/shops');
+  var box=document.getElementById('shops-list');
+  if(!res.ok||!res.data.length){
+    box.innerHTML='<div class="empty"><p>No shops yet</p><p style="font-size:0.82rem;margin-top:0.5rem">Visit any destination page and click "+ Add Your Shop Here" to get started</p><a href="/pages/explore.html" class="btn btn-primary" style="margin-top:0.8rem">Browse Destinations</a></div>';
+    return;
+  }
+  box.innerHTML=res.data.map(function(s){
+    var itemsHtml=(s.items&&s.items.length)?s.items.map(function(it){
+      return '<div class="item-card" style="margin-bottom:0.5rem">'+
+        (it.image_path?'<img class="item-img" src="'+it.image_path+'">':'<div class="item-img" style="display:flex;align-items:center;justify-content:center"></div>')+
+        '<div style="flex:1"><div style="font-weight:600;font-size:0.85rem">'+it.name+(it.in_stock?'':' <span style="color:var(--danger);font-size:0.7rem">(Out of stock)</span>')+'</div>'+
+        '<div style="font-weight:700;color:var(--saffron);font-size:0.86rem">&#8377;'+Number(it.price).toLocaleString('en-IN')+'</div></div>'+
+        '<a href="/pages/destination.html?slug='+s.dest_slug+'" class="btn btn-ghost btn-sm">Manage</a>'+
+        '<button class="btn btn-ghost btn-sm" onclick="deleteItem('+it.id+')" style="color:var(--danger)">Delete</button></div>';
+    }).join('') : '<p style="font-size:0.8rem;color:var(--text3);padding:0.4rem 0">No items yet &mdash; add some!</p>';
+
+    return '<div class="shop-card">'+
+      '<div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.75rem">'+
+      '<div><div style="font-weight:700;font-size:1rem">'+s.shop_name+'</div>'+
+      '<div style="font-size:0.78rem;color:var(--text3)">&#128205; at <a href="/pages/destination.html?slug='+s.dest_slug+'" style="color:var(--saffron)">'+s.dest_title+'</a>, '+s.city+'</div>'+
+      '<span class="badge badge-'+s.status+'" style="margin-top:0.4rem">'+s.status+'</span>'+
+      (s.avg_rating?' <span style="font-size:0.8rem;color:var(--gold);margin-left:0.4rem">&#11088; '+s.avg_rating+'</span>':'')+
+      '</div>'+
+      '<div style="display:flex;gap:0.4rem">'+
+      '<button class="btn btn-primary btn-sm" onclick="quickAddItem('+s.id+',\''+s.dest_slug+'\')">+ Item</button>'+
+      '<a href="/pages/destination.html?slug='+s.dest_slug+'" class="btn btn-outline btn-sm">Edit Shop</a>'+
+      '<button class="btn btn-danger btn-sm" onclick="deleteShopV('+s.id+')">Delete</button>'+
+      '</div></div>'+
+      '<div style="border-top:1px solid var(--border);padding-top:0.7rem">'+itemsHtml+'</div></div>';
+  }).join('');
+}
+
+async function loadPlaces(){
+  var res=await api.get('/user/contributions');
+  var tb=document.getElementById('places-body');
+  if(!res.ok||!res.data.length){
+    tb.innerHTML='<tr><td colspan="7"><div class="empty"><p>No places added yet</p><a href="/pages/add-place.html" class="btn btn-primary" style="margin-top:0.7rem">+ Add a Place</a></div></td></tr>';
+    return;
+  }
+  tb.innerHTML=res.data.map(function(d){
+    return '<tr><td><strong>'+d.title+'</strong></td><td>'+d.cat_name+'</td><td>'+d.city+'</td>'+
+      '<td><span class="badge badge-'+d.status+'">'+d.status+'</span></td><td>'+fmtNum(d.view_count)+'</td><td>'+fmtDate(d.created_at)+'</td>'+
+      '<td><div style="display:flex;gap:0.35rem">'+
+      (d.status==='approved'?'<a href="/pages/destination.html?slug='+d.slug+'" class="btn btn-ghost btn-sm" target="_blank">View</a>':'')+
+      '<a href="/pages/edit-place.html?id='+d.id+'" class="btn btn-outline btn-sm">Edit</a>'+
+      '<button class="btn btn-danger btn-sm" onclick="deletePlaceV('+d.id+')">Delete</button>'+
+      '</div></td></tr>';
+  }).join('');
+}
+
+function quickAddItem(shopId, destSlug){ window.location.href='/pages/destination.html?slug='+destSlug; }
+
+async function deleteShopV(id){
+  if(!confirm('Delete this shop and all its items?')) return;
+  var res=await api.del('/shops/'+id);
+  if(!res.ok){ toast(res.message,'error'); return; }
+  toast('Shop deleted','success'); loadShops(); loadStats();
+}
+async function deleteItem(id){
+  if(!confirm('Delete this item?')) return;
+  var res=await api.del('/items/'+id);
+  if(!res.ok){ toast(res.message,'error'); return; }
+  toast('Item deleted','success'); loadShops(); loadStats();
+}
+async function deletePlaceV(id){
+  if(!confirm('Delete this place? This removes all reviews and shops at this location too.')) return;
+  var res=await api.del('/destinations/'+id);
+  if(!res.ok){ toast(res.message,'error'); return; }
+  toast('Place deleted','success'); loadPlaces(); loadStats();
+}
+
+function switchTab(name){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['shops','places','profile'][i]===name));
+  document.querySelectorAll('.tab-pane').forEach((p,i)=>p.classList.toggle('active',['shops','places','profile'][i]===name));
+}
+
+async function saveProfile(){
+  var res=await api.put('/auth/profile',{name:document.getElementById('p-name').value.trim(),bio:document.getElementById('p-bio').value.trim()});
+  if(!res.ok){ toast(res.message||'Failed','error'); return; }
+  var u=Auth.getUser(); u.name=document.getElementById('p-name').value.trim();
+  localStorage.setItem('cc_user',JSON.stringify(u));
+  toast('Profile updated!','success'); renderNav();
+}
+
+init();
+</script>
+</body>
+</html>

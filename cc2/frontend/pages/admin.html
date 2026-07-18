@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Panel &mdash; Culture Connect</title>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.admin-layout{display:grid;grid-template-columns:215px 1fr;min-height:calc(100vh - var(--nav-h))}
+.admin-side{background:var(--bg2);border-right:1px solid var(--border);padding:1.1rem 0.7rem;position:sticky;top:var(--nav-h);height:calc(100vh - var(--nav-h));overflow-y:auto}
+.admin-main{padding:2rem;background:var(--bg)}
+.sec{display:none}.sec.active{display:block}
+@media(max-width:900px){.admin-layout{grid-template-columns:1fr}.admin-side{display:none}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      <svg width="34" height="34" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="20" fill="#E8710A"/><path d="M20 8 C16 10 12 14 13 18 C14 22 18 23 20 26 C22 23 26 22 27 18 C28 14 24 10 20 8Z" fill="#fff" opacity="0.9"/><circle cx="20" cy="21" r="3" fill="#fff" opacity="0.95"/></svg>
+      Culture<span class="accent">Connect</span>
+    </a>
+    <ul class="nav-links" id="nav-links"><li><a href="/">Home</a></li><li><a href="/pages/explore.html">Explore</a></li><li><a href="/pages/admin.html" class="active">Admin</a></li></ul>
+    <div class="nav-right">
+      <button class="theme-btn" onclick="Theme.toggle()"><span id="theme-icon">D</span></button>
+      <div id="nav-actions"></div>
+    </div>
+  </div>
+</nav>
+
+<div style="padding-top:var(--nav-h)">
+<div class="admin-layout">
+  <aside class="admin-side">
+    <div style="padding:0.5rem 0.7rem 0.9rem;border-bottom:1px solid var(--border);margin-bottom:0.7rem">
+      <div style="font-size:0.68rem;color:var(--text3);text-transform:uppercase;letter-spacing:0.1em">Admin Panel</div>
+      <div id="admin-name" style="font-weight:700;font-size:0.92rem">Loading&hellip;</div>
+    </div>
+    <div class="side-label">Overview</div>
+    <div class="side-link active" id="sl-dashboard" onclick="show('dashboard')">Dashboard</div>
+    <div class="side-label">Manage</div>
+    <div class="side-link" id="sl-destinations" onclick="show('destinations')">Destinations</div>
+    <div class="side-link" id="sl-shops" onclick="show('shops')">Vendor Shops</div>
+    <div class="side-link" id="sl-users" onclick="show('users')">Users</div>
+    <div class="side-label">Platform</div>
+    <div class="side-link" id="sl-pending" onclick="show('pending')">Pending New Places</div>
+    <div class="side-link" id="sl-edits" onclick="show('edits')">Pending Edits</div>
+    <div style="padding:0.9rem 0.7rem;margin-top:1.2rem">
+      <a href="/pages/explore.html" class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;color:var(--text3)">&larr; View Site</a>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <div class="sec active" id="sec-dashboard">
+      <h2 style="margin-bottom:1.4rem">Platform Overview</h2>
+      <div class="stat-row" id="dash-stats"><div class="loader"><div class="spinner"></div></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;margin-top:1.4rem" id="dash-cards"></div>
+    </div>
+
+    <div class="sec" id="sec-destinations">
+      <h2 style="margin-bottom:1.4rem">All Destinations</h2>
+      <div style="display:flex;gap:0.7rem;flex-wrap:wrap;margin-bottom:1.1rem">
+        <input type="text" id="d-search" class="form-input" placeholder="Search title or city&hellip;" style="flex:1;min-width:170px">
+        <select id="d-status" class="form-select" style="width:auto"><option value="">All Statuses</option><option value="approved">Approved</option><option value="pending">Pending</option><option value="rejected">Rejected</option></select>
+        <button class="btn btn-primary" onclick="loadDests()">Filter</button>
+      </div>
+      <div class="tbl-wrap">
+        <table><thead><tr><th>Title</th><th>Category</th><th>City</th><th>By</th><th>Status</th><th>Views</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody id="dest-body"><tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--text3)">Loading&hellip;</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <div class="sec" id="sec-shops">
+      <h2 style="margin-bottom:1.4rem">Vendor Shops</h2>
+      <div class="tbl-wrap">
+        <table><thead><tr><th>Shop</th><th>Type</th><th>At Place</th><th>Vendor</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="shops-body"><tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text3)">Loading&hellip;</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <div class="sec" id="sec-users">
+      <h2 style="margin-bottom:1.4rem">User Management</h2>
+      <div style="display:flex;gap:0.7rem;flex-wrap:wrap;margin-bottom:1.1rem">
+        <input type="text" id="u-search" class="form-input" placeholder="Search name or email&hellip;" style="flex:1;min-width:170px">
+        <select id="u-role" class="form-select" style="width:auto"><option value="">All Roles</option><option value="user">Users</option><option value="vendor">Vendors</option><option value="admin">Admins</option></select>
+        <button class="btn btn-primary" onclick="loadUsers()">Filter</button>
+      </div>
+      <div class="tbl-wrap">
+        <table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+        <tbody id="user-body"><tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text3)">Loading&hellip;</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <div class="sec" id="sec-pending">
+      <h2 style="margin-bottom:1.4rem">Pending New Places</h2>
+      <p style="color:var(--text3);font-size:0.86rem;margin-bottom:1.1rem">Review submissions from users and vendors</p>
+      <div class="tbl-wrap">
+        <table><thead><tr><th>Title</th><th>Category</th><th>City</th><th>Submitted by</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody id="pending-body"><tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text3)">Loading&hellip;</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <div class="sec" id="sec-edits">
+      <h2 style="margin-bottom:0.4rem">Pending Edits</h2>
+      <p style="color:var(--text3);font-size:0.86rem;margin-bottom:1.1rem">Review proposed changes to existing places before they go live. The live page is unaffected until you approve.</p>
+      <div id="edits-list"><div class="loader"><div class="spinner"></div></div></div>
+    </div>
+  </main>
+</div>
+</div>
+
+<div class="modal-overlay" id="user-modal" style="display:none">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-head"><h3>Edit User</h3><button class="btn btn-ghost" onclick="closeUserModal()">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="um-id">
+      <div class="form-group"><label class="form-label">Name</label><input type="text" id="um-name" class="form-input" disabled></div>
+      <div class="form-group"><label class="form-label">Role</label><select id="um-role" class="form-select"><option value="user">User</option><option value="vendor">Vendor</option><option value="admin">Admin</option></select></div>
+      <div class="form-group"><label class="form-label">Status</label><select id="um-active" class="form-select"><option value="1">Active</option><option value="0">Banned</option></select></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeUserModal()">Cancel</button><button class="btn btn-primary" onclick="saveUser()">Save</button></div>
+  </div>
+</div>
+
+<script src="/js/app.js"></script>
+<script>
+if(!Auth.isLoggedIn()||Auth.role()!=='admin'){ toast('Admin access required','error'); setTimeout(()=>window.location.href='/pages/login.html',800); }
+document.getElementById('admin-name').textContent=Auth.getUser()?.name||'Admin';
+
+function show(name){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.side-link').forEach(l=>l.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  document.getElementById('sl-'+name).classList.add('active');
+  if(name==='destinations') loadDests();
+  if(name==='shops') loadShops();
+  if(name==='users') loadUsers();
+  if(name==='pending') loadPending();
+  if(name==='edits') loadEdits();
+}
+
+async function loadDash(){
+  var res=await api.get('/admin/stats'); if(!res.ok) return;
+  var d=res.data;
+  document.getElementById('dash-stats').innerHTML=
+    '<div class="stat-card"><div><div class="stat-n">'+fmtNum(d.users.total)+'</div><div class="stat-l">Total Users</div></div></div>'+
+    '<div class="stat-card"><div><div class="stat-n">'+fmtNum(d.users.vendors)+'</div><div class="stat-l">Vendors</div></div></div>'+
+    '<div class="stat-card"><div><div class="stat-n">'+fmtNum(d.destinations.total)+'</div><div class="stat-l">Destinations</div></div></div>'+
+    '<div class="stat-card"><div><div class="stat-n">'+fmtNum(d.destinations.approved)+'</div><div class="stat-l">Approved</div></div></div>'+
+    '<div class="stat-card"><div><div class="stat-n" style="color:var(--warning)">'+fmtNum(d.destinations.pending)+'</div><div class="stat-l">Pending</div></div></div>'+
+    '<div class="stat-card"><div><div class="stat-n">'+fmtNum(d.shops.total)+'</div><div class="stat-l">Vendor Shops</div></div></div>';
+  document.getElementById('dash-cards').innerHTML=
+    '<div class="tbl-wrap" style="cursor:pointer" onclick="show(\'pending\')"><div style="padding:1.4rem;text-align:center">'+
+    '<div style="font-size:2.2rem"></div><div style="font-size:1.8rem;font-weight:700;color:var(--warning);font-family:var(--font-d)">'+d.destinations.pending+'</div>'+
+    '<div style="color:var(--text3);font-size:0.85rem;margin:0.4rem 0">Destinations awaiting review</div><div class="btn btn-primary btn-sm" style="display:inline-flex">Review Now &rarr;</div></div></div>'+
+    '<div class="tbl-wrap" style="cursor:pointer" onclick="show(\'users\')"><div style="padding:1.4rem;text-align:center">'+
+    '<div style="font-size:2.2rem"></div><div style="font-size:1.8rem;font-weight:700;font-family:var(--font-d)">'+d.users.total+'</div>'+
+    '<div style="color:var(--text3);font-size:0.85rem;margin:0.4rem 0">'+d.users.vendors+' vendors, '+d.users.users+' explorers</div><div class="btn btn-outline btn-sm" style="display:inline-flex">Manage Users &rarr;</div></div></div>';
+}
+
+async function loadDests(){
+  var tb=document.getElementById('dest-body');
+  tb.innerHTML='<tr><td colspan="8" style="text-align:center;padding:2rem"><div class="spinner" style="margin:auto"></div></td></tr>';
+  var search=document.getElementById('d-search').value.trim(), status=document.getElementById('d-status').value;
+  var p=new URLSearchParams({page:1,limit:30}); if(search)p.set('search',search); if(status)p.set('status',status);
+  var res=await api.get('/admin/destinations?'+p);
+  if(!res.ok||!res.data.length){ tb.innerHTML='<tr><td colspan="8"><div class="empty"><p>No destinations found</p></div></td></tr>'; return; }
+  tb.innerHTML=res.data.map(function(d){
+    return '<tr><td><strong>'+d.title+'</strong></td><td>'+d.cat_name+'</td><td>'+d.city+'</td>'+
+      '<td style="font-size:0.78rem">'+d.submitter_name+'<br><span class="badge badge-'+d.submitted_by_role+'" style="font-size:0.62rem">'+d.submitted_by_role+'</span></td>'+
+      '<td><span class="badge badge-'+d.status+'">'+d.status+'</span></td><td>'+fmtNum(d.view_count)+'</td><td style="font-size:0.78rem">'+fmtDate(d.created_at)+'</td>'+
+      '<td><div style="display:flex;gap:0.3rem;flex-wrap:wrap">'+
+      (d.status!=='approved'?'<button class="btn btn-success btn-sm" onclick="setDestStatus('+d.id+',\'approved\')"></button>':'')+
+      (d.status!=='rejected'?'<button class="btn btn-danger btn-sm" onclick="setDestStatus('+d.id+',\'rejected\')"></button>':'')+
+      (d.status==='approved'?'<button class="btn btn-outline btn-sm" onclick="toggleFeat('+d.id+')">'+(d.is_featured?'&#9733;':'&#9734;')+'</button>':'')+
+      '</div></td></tr>';
+  }).join('');
+}
+
+async function setDestStatus(id,status){
+  var res=await api.put('/admin/destinations/'+id+'/status',{status});
+  if(!res.ok){ toast(res.message,'error'); return; }
+  toast('Destination '+status,'success'); loadDests(); loadDash(); loadPending();
+}
+async function toggleFeat(id){ await api.put('/admin/destinations/'+id+'/featured',{}); toast('Featured toggled','success'); loadDests(); }
+
+async function loadShops(){
+  var tb=document.getElementById('shops-body');
+  var res=await api.get('/admin/shops');
+  if(!res.ok||!res.data.length){ tb.innerHTML='<tr><td colspan="6"><div class="empty"><p>No vendor shops yet</p></div></td></tr>'; return; }
+  tb.innerHTML=res.data.map(function(s){
+    return '<tr><td><strong>'+s.shop_name+'</strong></td><td>'+s.shop_type+'</td><td>'+s.dest_title+', '+s.city+'</td>'+
+      '<td style="font-size:0.78rem">'+s.vendor_name+'</td><td><span class="badge badge-'+s.status+'">'+s.status+'</span></td>'+
+      '<td><div style="display:flex;gap:0.3rem">'+
+      (s.status!=='approved'?'<button class="btn btn-success btn-sm" onclick="setShopStatus('+s.id+',\'approved\')"></button>':'')+
+      (s.status!=='rejected'?'<button class="btn btn-danger btn-sm" onclick="setShopStatus('+s.id+',\'rejected\')"></button>':'')+
+      '</div></td></tr>';
+  }).join('');
+}
+async function setShopStatus(id,status){
+  var res=await api.put('/admin/shops/'+id+'/status',{status});
+  if(!res.ok){ toast(res.message,'error'); return; }
+  toast('Shop '+status,'success'); loadShops();
+}
+
+async function loadUsers(){
+  var tb=document.getElementById('user-body');
+  tb.innerHTML='<tr><td colspan="6" style="text-align:center;padding:2rem"><div class="spinner" style="margin:auto"></div></td></tr>';
+  var search=document.getElementById('u-search').value.trim(), role=document.getElementById('u-role').value;
+  var p=new URLSearchParams({limit:50}); if(search)p.set('search',search); if(role)p.set('role',role);
+  var res=await api.get('/admin/users?'+p);
+  if(!res.ok||!res.data.length){ tb.innerHTML='<tr><td colspan="6"><div class="empty"><p>No users found</p></div></td></tr>'; return; }
+  tb.innerHTML=res.data.map(function(u){
+    return '<tr><td><strong>'+u.name+'</strong></td><td style="color:var(--text3);font-size:0.8rem">'+u.email+'</td>'+
+      '<td><span class="badge badge-'+u.role+'">'+u.role+'</span></td><td><span class="badge '+(u.is_active?'badge-approved':'badge-rejected')+'">'+(u.is_active?'Active':'Banned')+'</span></td>'+
+      '<td style="font-size:0.78rem;color:var(--text3)">'+fmtDate(u.created_at)+'</td>'+
+      '<td><div style="display:flex;gap:0.3rem">'+
+      '<button class="btn btn-outline btn-sm" onclick=\'openUserModal('+JSON.stringify(u).replace(/'/g,"&#39;")+')\'>Edit</button>'+
+      (u.is_active?'<button class="btn btn-danger btn-sm" onclick="quickUser('+u.id+',{is_active:false})"></button>':'<button class="btn btn-success btn-sm" onclick="quickUser('+u.id+',{is_active:true})"></button>')+
+      '</div></td></tr>';
+  }).join('');
+}
+function openUserModal(u){
+  document.getElementById('um-id').value=u.id; document.getElementById('um-name').value=u.name;
+  document.getElementById('um-role').value=u.role; document.getElementById('um-active').value=u.is_active?'1':'0';
+  document.getElementById('user-modal').style.display='flex';
+}
+function closeUserModal(){ document.getElementById('user-modal').style.display='none'; }
+async function saveUser(){
+  var id=document.getElementById('um-id').value;
+  var res=await api.put('/admin/users/'+id,{role:document.getElementById('um-role').value,is_active:document.getElementById('um-active').value==='1'});
+  if(!res.ok){ toast(res.message||'Failed','error'); return; }
+  toast('User updated','success'); closeUserModal(); loadUsers();
+}
+async function quickUser(id,payload){
+  var res=await api.put('/admin/users/'+id,payload);
+  if(!res.ok){ toast(res.message,'error'); return; }
+  toast('User updated','success'); loadUsers();
+}
+
+async function loadPending(){
+  var tb=document.getElementById('pending-body');
+  var res=await api.get('/admin/destinations?status=pending&limit=50');
+  if(!res.ok||!res.data.length){ tb.innerHTML='<tr><td colspan="6"><div class="empty"><p>All caught up &mdash; no pending destinations!</p></div></td></tr>'; return; }
+  tb.innerHTML=res.data.map(function(d){
+    return '<tr><td><strong>'+d.title+'</strong></td><td>'+d.cat_name+'</td><td>'+d.city+'</td>'+
+      '<td style="font-size:0.8rem">'+d.submitter_name+' <span class="badge badge-'+d.submitted_by_role+'" style="font-size:0.6rem">'+d.submitted_by_role+'</span></td>'+
+      '<td style="font-size:0.78rem;color:var(--text3)">'+fmtDate(d.created_at)+'</td>'+
+      '<td><div style="display:flex;gap:0.4rem">'+
+      '<button class="btn btn-success btn-sm" onclick="setDestStatus('+d.id+',\'approved\');this.closest(\'tr\').remove()">Approve</button>'+
+      '<button class="btn btn-danger btn-sm" onclick="setDestStatus('+d.id+',\'rejected\');this.closest(\'tr\').remove()">Reject</button></div></td></tr>';
+  }).join('');
+}
+
+document.getElementById('user-modal').addEventListener('click',function(e){ if(e.target===this) closeUserModal(); });
+
+// -- Pending Edits --------------------------------------------------------------
+var FIELD_LABELS = {
+  title:'Title', category_id:'Category', description:'Description', short_desc:'Short Description',
+  address:'Address', city:'City', state:'State', entry_fee:'Entry Fee', opening_hours:'Opening Hours',
+  contact_phone:'Phone', contact_email:'Email', website:'Website'
+};
+var CURRENT_FIELD_MAP = {
+  title:null, category_id:'current_category_id', description:'current_description', short_desc:'current_short_desc',
+  address:'current_address', city:'current_city', state:'current_state', entry_fee:'current_entry_fee',
+  opening_hours:'current_opening_hours', contact_phone:'current_contact_phone', contact_email:'current_contact_email',
+  website:'current_website'
+};
+
+async function loadEdits(){
+  var box=document.getElementById('edits-list');
+  box.innerHTML='<div class="loader"><div class="spinner"></div></div>';
+  var res=await api.get('/admin/pending-edits');
+  if(!res.ok||!res.data.length){
+    box.innerHTML='<div class="empty"><p>No pending edits &mdash; all caught up!</p></div>';
+    return;
+  }
+  box.innerHTML=res.data.map(function(pe){
+    var changes=pe.changes;
+    var diffRows='';
+    Object.keys(FIELD_LABELS).forEach(function(key){
+      var newVal = changes[key];
+      var oldVal = key==='title' ? pe.dest_title : pe[CURRENT_FIELD_MAP[key]];
+      if(String(newVal||'')!==String(oldVal||'')){
+        diffRows += '<tr><td style="font-weight:600;width:140px">'+FIELD_LABELS[key]+'</td>'+
+          '<td style="color:var(--danger);text-decoration:line-through;opacity:0.7">'+(oldVal||'<em>empty</em>')+'</td>'+
+          '<td style="color:var(--success);font-weight:600">'+(newVal||'<em>empty</em>')+'</td></tr>';
+      }
+    });
+    if(!diffRows) diffRows='<tr><td colspan="3" style="color:var(--text3)">No text field changes (image only, or no changes detected)</td></tr>';
+
+    var imageCompare = pe.new_cover_image ? (
+      '<div style="display:flex;gap:1rem;align-items:center;margin:0.8rem 0">'+
+      '<div><div style="font-size:0.72rem;color:var(--text3);margin-bottom:0.3rem">Current Image</div>'+
+      (pe.current_cover_image?'<img src="'+pe.current_cover_image+'" style="width:120px;height:90px;object-fit:cover;border-radius:8px;border:2px solid var(--danger)">':'<div style="width:120px;height:90px;background:var(--bg3);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.5rem">&mdash;</div>')+
+      '</div>'+
+      '<div style="font-size:1.4rem">&rarr;</div>'+
+      '<div><div style="font-size:0.72rem;color:var(--text3);margin-bottom:0.3rem">Proposed Image</div>'+
+      '<img src="'+pe.new_cover_image+'" style="width:120px;height:90px;object-fit:cover;border-radius:8px;border:2px solid var(--success)"></div>'+
+      '</div>'
+    ) : '';
+
+    return '<div class="tbl-wrap" style="margin-bottom:1.2rem;padding:1.3rem">'+
+      '<div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:0.7rem;margin-bottom:0.8rem">'+
+      '<div><div style="font-weight:700;font-size:1rem">'+pe.dest_title+'</div>'+
+      '<div style="font-size:0.78rem;color:var(--text3)">Edited by '+pe.editor_name+' <span class="badge badge-'+pe.editor_role+'" style="font-size:0.6rem">'+pe.editor_role+'</span> &middot; '+fmtDate(pe.created_at)+'</div></div>'+
+      '<div style="display:flex;gap:0.5rem">'+
+      '<a href="/pages/destination.html?slug='+pe.dest_slug+'" target="_blank" class="btn btn-ghost btn-sm">View Live Page</a>'+
+      '<button class="btn btn-success btn-sm" onclick="approveEdit('+pe.id+')">Approve</button>'+
+      '<button class="btn btn-danger btn-sm" onclick="rejectEdit('+pe.id+')">Reject</button>'+
+      '</div></div>'+
+      imageCompare+
+      '<table style="width:100%"><thead><tr><th>Field</th><th>Current</th><th>Proposed</th></tr></thead><tbody>'+diffRows+'</tbody></table>'+
+      '</div>';
+  }).join('');
+}
+
+async function approveEdit(id){
+  if(!confirm('Apply these changes to the live page?')) return;
+  var res=await api.put('/admin/pending-edits/'+id+'/approve',{});
+  if(!res.ok){ toast(res.message||'Failed','error'); return; }
+  toast('Edit approved and applied! ','success'); loadEdits();
+}
+async function rejectEdit(id){
+  var reason=prompt('Reason for rejection (optional):')||'';
+  var res=await api.put('/admin/pending-edits/'+id+'/reject',{reason});
+  if(!res.ok){ toast(res.message||'Failed','error'); return; }
+  toast('Edit rejected','info'); loadEdits();
+}
+
+loadDash();
+</script>
+</body>
+</html>

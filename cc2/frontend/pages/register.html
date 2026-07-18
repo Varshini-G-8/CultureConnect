@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Join Culture Connect</title>
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-left">
+    <a href="/" class="nav-logo" style="color:#fff;margin-bottom:2rem;font-size:1.3rem">
+      <svg width="34" height="34" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="20" fill="#E8710A"/><path d="M20 8 C16 10 12 14 13 18 C14 22 18 23 20 26 C22 23 26 22 27 18 C28 14 24 10 20 8Z" fill="#fff" opacity="0.9"/><circle cx="20" cy="21" r="3" fill="#fff" opacity="0.95"/></svg>
+      Culture<span style="color:var(--saffron)">Connect</span>
+    </a>
+    <h2 style="color:#fff;margin-bottom:0.9rem">Join Karnataka's Cultural Community</h2>
+    <p style="color:rgba(255,255,255,0.68);margin-bottom:2rem;font-size:0.92rem">Discover hidden gems, add new places, upload photos &mdash; or register as a vendor to sell at cultural sites.</p>
+    <div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:var(--radius-lg);padding:1.4rem">
+      <div style="display:flex;flex-direction:column;gap:0.7rem;font-size:0.87rem;color:#fff">
+        <div>Free forever &mdash; no credit card</div>
+        <div>&#128205; Add and edit cultural places</div>
+        <div>&#128248; Upload photos to any listing</div>
+        <div>&#11088; Rate places, shops & items</div>
+        <div>Vendors can list shops & products</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.3rem">
+        <h3>Create Account</h3>
+        <button class="theme-btn" onclick="Theme.toggle()"><span id="theme-icon">D</span></button>
+      </div>
+      <p class="auth-sub">Already have an account? <a href="/pages/login.html" style="color:var(--saffron);font-weight:600">Sign in</a></p>
+
+      <div class="role-tabs">
+        <button type="button" id="tab-user" class="role-tab active" onclick="setRole('user')">Explorer</button>
+        <button type="button" id="tab-vendor" class="role-tab" onclick="setRole('vendor')">Vendor</button>
+      </div>
+
+      <div id="err" style="display:none;background:#fce8e8;color:var(--danger);padding:0.65rem 0.9rem;border-radius:var(--radius);font-size:0.83rem;margin-bottom:1rem;border:1px solid #f5c6c6"></div>
+
+      <div class="form-group"><label class="form-label">Full Name *</label><input type="text" id="r-name" class="form-input" placeholder="Your full name"></div>
+      <div class="form-group"><label class="form-label">Email Address *</label><input type="email" id="r-email" class="form-input" placeholder="you@example.com"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Password *</label>
+          <input type="password" id="r-pwd" class="form-input" placeholder="Min 6 characters">
+        </div>
+        <div class="form-group"><label class="form-label">Confirm Password *</label><input type="password" id="r-pwd2" class="form-input" placeholder="Re-enter password"></div>
+      </div>
+
+      <div id="vendor-fields" style="display:none">
+        <p style="font-size:0.8rem;color:var(--text3);margin:0.5rem 0 0.8rem;border-top:1px solid var(--border);padding-top:0.8rem">Business details (you can list shops once approved)</p>
+        <div class="form-group"><label class="form-label">Business Name *</label><input type="text" id="r-biz" class="form-input" placeholder="e.g. Mysore Heritage Tours"></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Business Type *</label>
+            <select id="r-biztype" class="form-select">
+              <option value="">Select&hellip;</option>
+              <option>Silk & Handicrafts</option><option>Wooden Toys & Crafts</option>
+              <option>Food & Sweets</option><option>Souvenir Shop</option>
+              <option>Art Gallery</option><option>Tour Guide</option><option>Other</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">City *</label><input type="text" id="r-city" class="form-input" placeholder="e.g. Mysuru"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Phone</label><input type="tel" id="r-phone" class="form-input" placeholder="+91 XXXXXXXXXX"></div>
+      </div>
+
+      <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:0.5rem" id="reg-btn" onclick="doRegister()">Create Account</button>
+      <p style="font-size:0.74rem;color:var(--text3);text-align:center;margin-top:0.8rem">By registering you agree to our Terms of Service.</p>
+    </div>
+  </div>
+</div>
+
+<script src="/js/app.js"></script>
+<script>
+var currentRole='user';
+
+function setRole(role){
+  currentRole=role;
+  document.getElementById('tab-user').classList.toggle('active',role==='user');
+  document.getElementById('tab-vendor').classList.toggle('active',role==='vendor');
+  document.getElementById('vendor-fields').style.display=role==='vendor'?'block':'none';
+}
+
+function showErr(msg){ var b=document.getElementById('err'); b.textContent=''+msg; b.style.display='block'; }
+
+async function doRegister(){
+  document.getElementById('err').style.display='none';
+  var name=document.getElementById('r-name').value.trim();
+  var email=document.getElementById('r-email').value.trim();
+  var pwd=document.getElementById('r-pwd').value;
+  var pwd2=document.getElementById('r-pwd2').value;
+  if(!name) return showErr('Full name is required');
+  if(!email) return showErr('Email is required');
+  if(!pwd) return showErr('Password is required');
+  if(pwd.length<6) return showErr('Password must be at least 6 characters');
+  if(pwd!==pwd2) return showErr('Passwords do not match');
+  if(currentRole==='vendor'){
+    if(!document.getElementById('r-biz').value.trim()) return showErr('Business name is required');
+    if(!document.getElementById('r-biztype').value) return showErr('Business type is required');
+    if(!document.getElementById('r-city').value.trim()) return showErr('City is required');
+  }
+  var btn=document.getElementById('reg-btn');
+  btn.textContent='Creating account&hellip;'; btn.disabled=true;
+  var res=await api.post('/auth/register',{name,email,password:pwd,role:currentRole});
+  btn.textContent='Create Account'; btn.disabled=false;
+  if(!res.ok) return showErr(res.message||'Registration failed');
+  Auth.save(res);
+  toast('Welcome to Culture Connect, '+res.user.name+'!','success');
+  setTimeout(function(){ window.location.href=currentRole==='vendor'?'/pages/vendor.html':'/'; },800);
+}
+
+(function(){ var r=new URLSearchParams(window.location.search).get('role'); if(r==='vendor') setRole('vendor'); })();
+</script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Culture Connect &mdash; Discover Karnataka's Hidden Gems</title>
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      <svg width="34" height="34" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="20" fill="#E8710A"/><path d="M20 8 C16 10 12 14 13 18 C14 22 18 23 20 26 C22 23 26 22 27 18 C28 14 24 10 20 8Z" fill="#fff" opacity="0.9"/><path d="M11 20 C9 17 8 13 11 11 C13 9 16 10 17 13" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M29 20 C31 17 32 13 29 11 C27 9 24 10 23 13" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="20" cy="21" r="3" fill="#fff" opacity="0.95"/><path d="M14 28 Q17 31 20 29 Q23 31 26 28" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+      Culture<span class="accent">Connect</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/pages/explore.html">Explore</a></li>
+      <li><a href="/pages/explore.html?featured=true">Featured</a></li>
+      
+    </ul>
+    <div class="nav-right">
+      <button class="theme-btn" onclick="Theme.toggle()"><span id="theme-icon">D</span></button>
+      <div id="nav-actions"></div>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-dots"></div>
+  <div class="hero-glow"></div>
+  <div class="container" style="padding:8rem 1.5rem 5rem">
+    <div class="hero-content">
+      <div class="hero-pill">Karnataka's Cultural Discovery Platform</div>
+      <h1>Discover Hidden <span class="hl">Cultural Gems</span><br>Across Karnataka</h1>
+      <p class="hero-sub">From Hampi's UNESCO temples to Channapatna's toy workshops &mdash; explore authentic cultural destinations, share your discoveries, and support local artisans.</p>
+      <div class="search-bar" style="margin-bottom:2rem">
+        <input type="text" id="hsearch" placeholder="Search temples, cities, crafts, markets&hellip;" onkeydown="if(event.key==='Enter')goSearch()">
+        <select id="hcat"><option value="">All Categories</option></select>
+        <button class="btn btn-primary" onclick="goSearch()">Search</button>
+      </div>
+      <div class="hero-btns">
+        <a href="/pages/explore.html" class="btn btn-primary btn-lg">Explore Destinations</a>
+        <a href="/pages/add-place.html" class="btn btn-lg" style="background:rgba(255,255,255,0.1);color:#fff;border:2px solid rgba(255,255,255,0.25)">+ Add a Place</a>
+      </div>
+      <div class="hero-stats">
+        <div><div class="hero-sn" id="hs-d">8+</div><div class="hero-sl">Destinations</div></div>
+        <div><div class="hero-sn">8</div><div class="hero-sl">Cities Covered</div></div>
+        <div><div class="hero-sn">8</div><div class="hero-sl">Categories</div></div>
+        <div><div class="hero-sn">2</div><div class="hero-sl">Vendor Shops</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="sec-head">
+      <div><h2>Browse by Category</h2><p class="sec-sub">Find the cultural experience you're seeking</p></div>
+    </div>
+    <div class="cat-pills" id="cat-pills"><div class="spinner"></div></div>
+  </div>
+</section>
+
+<!-- FEATURED -->
+<section class="section">
+  <div class="container">
+    <div class="sec-head">
+      <div><h2>Featured Destinations</h2><p class="sec-sub">Hand-picked cultural treasures across Karnataka</p></div>
+      <a href="/pages/explore.html" class="btn btn-outline btn-sm">View All &rarr;</a>
+    </div>
+    <div class="grid-3" id="feat-grid"><div class="loader"><div class="spinner"></div></div></div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="sec-head"><div><h2>How Culture Connect Works</h2><p class="sec-sub">For explorers, contributors and local businesses</p></div></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem">
+      <div class="card" style="padding:2rem;text-align:center;cursor:default">
+        <div style="font-size:2.5rem;margin-bottom:1rem"></div>
+        <h3 style="font-size:1.05rem;margin-bottom:0.5rem">Discover</h3>
+        <p style="font-size:0.84rem;color:var(--text2)">Browse verified cultural destinations &mdash; temples, craft centres, festivals and local markets across Karnataka.</p>
+      </div>
+      <div class="card" style="padding:2rem;text-align:center;cursor:default">
+        <div style="font-size:2.5rem;margin-bottom:1rem">&#128248;</div>
+        <h3 style="font-size:1.05rem;margin-bottom:0.5rem">Contribute</h3>
+        <p style="font-size:0.84rem;color:var(--text2)">Any user can add a new cultural place, upload photos and write descriptions to help others find hidden gems.</p>
+      </div>
+      <div class="card" style="padding:2rem;text-align:center;cursor:default">
+        <div style="font-size:2.5rem;margin-bottom:1rem"></div>
+        <h3 style="font-size:1.05rem;margin-bottom:0.5rem">Shop Locally</h3>
+        <p style="font-size:0.84rem;color:var(--text2)">Vendors can list their shops and items at cultural sites. Find Mysore silk, Channapatna toys and local crafts.</p>
+      </div>
+      <div class="card" style="padding:2rem;text-align:center;cursor:default">
+        <div style="font-size:2.5rem;margin-bottom:1rem">&#11088;</div>
+        <h3 style="font-size:1.05rem;margin-bottom:0.5rem">Rate Everything</h3>
+        <p style="font-size:0.84rem;color:var(--text2)">Rate places, shops and individual items. Your reviews help the community make the best cultural choices.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RECENTLY ADDED -->
+<section class="section">
+  <div class="container">
+    <div class="sec-head">
+      <div><h2>Recently Added</h2><p class="sec-sub">Fresh discoveries from our community</p></div>
+      <a href="/pages/add-place.html" class="btn btn-outline btn-sm">+ Add a Place</a>
+    </div>
+    <div class="grid-3" id="recent-grid"><div class="loader"><div class="spinner"></div></div></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-banner">
+  <div class="container">
+    <h2 style="color:#fff;margin-bottom:0.7rem">Are You a Local Vendor?</h2>
+    <p style="color:rgba(255,255,255,0.85);max-width:460px;margin:0 auto 1.7rem;font-size:0.92rem">Register as a Vendor, get approved, and list your shop and products at cultural destinations across Karnataka.</p>
+    <a href="/pages/register.html?role=vendor" class="btn btn-lg" style="background:#fff;color:var(--saffron)">Register as Vendor &rarr;</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer style="background:var(--bg2);border-top:1px solid var(--border);padding:2rem 0">
+  <div class="container" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+    <div class="nav-logo" style="font-size:1.1rem">
+      <svg width="28" height="28" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="20" fill="#E8710A"/><path d="M20 8 C16 10 12 14 13 18 C14 22 18 23 20 26 C22 23 26 22 27 18 C28 14 24 10 20 8Z" fill="#fff" opacity="0.9"/><circle cx="20" cy="21" r="3" fill="#fff" opacity="0.95"/></svg>
+      Culture<span class="accent">Connect</span>
+    </div>
+    <div style="display:flex;gap:1.5rem;font-size:0.83rem;color:var(--text3)">
+      <a href="/pages/explore.html" style="color:inherit">Explore</a>
+      <a href="/pages/add-place.html" style="color:inherit">Add a Place</a>
+      <a href="/pages/login.html" style="color:inherit">Sign In</a>
+      <a href="/pages/register.html" style="color:inherit">Register</a>
+    </div>
+    <p style="font-size:0.76rem;color:var(--text3)">&copy; 2025 Culture Connect &middot; Karnataka, India</p>
+  </div>
+</footer>
+
+<script src="/js/app.js"></script>
+<script>
+function goSearch(){
+  const q=document.getElementById('hsearch').value.trim();
+  const c=document.getElementById('hcat').value;
+  const p=new URLSearchParams();
+  if(q) p.set('search',q); if(c) p.set('cat',c);
+  window.location.href='/pages/explore.html?'+p;
+}
+
+async function init(){
+  const cr=await api.get('/categories');
+  if(cr.ok){
+    const sel=document.getElementById('hcat');
+    const pills=document.getElementById('cat-pills');
+    pills.innerHTML='';
+    cr.data.forEach(c=>{
+      sel.innerHTML+=`<option value="${c.slug}">${c.name}</option>`;
+      pills.innerHTML+=`<a href="/pages/explore.html?cat=${c.slug}" class="cat-pill">${c.name}<span class="cnt">${c.dest_count}</span></a>`;
+    });
+  }
+  const fr=await api.get('/destinations?featured=true&limit=6');
+  const fg=document.getElementById('feat-grid');
+  if(fr.ok&&fr.data.length){ fg.innerHTML=fr.data.map(d=>destCard(d)).join(''); document.getElementById('hs-d').textContent=fmtNum(fr.total)+'+'; }
+  else fg.innerHTML='<div class="empty"><p>No featured destinations yet</p></div>';
+
+  const rr=await api.get('/destinations?limit=3');
+  const rg=document.getElementById('recent-grid');
+  if(rr.ok&&rr.data.length) rg.innerHTML=rr.data.map(d=>destCard(d)).join('');
+  else rg.innerHTML='<div class="empty"><p>No destinations yet &mdash; be first!</p></div>';
+}
+init();
+</script>
+</body>
+</html>

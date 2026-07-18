@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Destination &mdash; Culture Connect</title>
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      <svg width="34" height="34" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="20" fill="#E8710A"/><path d="M20 8 C16 10 12 14 13 18 C14 22 18 23 20 26 C22 23 26 22 27 18 C28 14 24 10 20 8Z" fill="#fff" opacity="0.9"/><circle cx="20" cy="21" r="3" fill="#fff" opacity="0.95"/></svg>
+      Culture<span class="accent">Connect</span>
+    </a>
+    <ul class="nav-links" id="nav-links"><li><a href="/">Home</a></li><li><a href="/pages/explore.html">Explore</a></li></ul>
+    <div class="nav-right">
+      <button class="theme-btn" onclick="Theme.toggle()"><span id="theme-icon">D</span></button>
+      <div id="nav-actions"></div>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<div style="padding-top:var(--nav-h)" id="root"><div class="loader" style="padding:8rem"><div class="spinner"></div></div></div>
+
+<!-- Place review modal -->
+<div class="modal-overlay" id="place-rv-modal" style="display:none">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-head"><h3>Rate this Place</h3><button class="btn btn-ghost" onclick="closeModal('place-rv-modal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Your Rating *</label><div class="stars-input" id="place-stars"></div></div>
+      <div class="form-group"><label class="form-label">Comment (optional)</label><textarea id="place-comment" class="form-textarea" placeholder="Share your experience&hellip;"></textarea></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('place-rv-modal')">Cancel</button><button class="btn btn-primary" onclick="submitPlaceReview()">Submit</button></div>
+  </div>
+</div>
+
+<!-- Add/Edit Shop modal (vendor) -->
+<div class="modal-overlay" id="shop-modal" style="display:none">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-head"><h3 id="shop-modal-title">Add Your Shop Here</h3><button class="btn btn-ghost" onclick="closeModal('shop-modal')">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="shop-edit-id">
+      <div class="form-group">
+        <label class="form-label">Cover Image</label>
+        <div class="dropzone" onclick="document.getElementById('shop-cover-input').click()">
+          <div id="shop-cover-prev"><div style="font-size:1.8rem"></div><div style="font-size:0.83rem">Click to upload shop image</div></div>
+        </div>
+        <input type="file" id="shop-cover-input" accept="image/*" style="display:none" onchange="previewFile(this,'shop-cover-prev')">
+      </div>
+      <div class="form-group"><label class="form-label">Shop Name *</label><input type="text" id="shop-name" class="form-input" placeholder="e.g. Ravi Silk Emporium"></div>
+      <div class="form-group">
+        <label class="form-label">Shop Type *</label>
+        <select id="shop-type" class="form-select">
+          <option value="">Select&hellip;</option><option>Silk & Handicrafts</option><option>Wooden Toys & Crafts</option>
+          <option>Food & Sweets</option><option>Souvenir Shop</option><option>Art Gallery</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Description</label><textarea id="shop-desc" class="form-textarea" placeholder="Describe your shop and products&hellip;"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Contact Phone</label><input type="tel" id="shop-phone" class="form-input"></div>
+        <div class="form-group"><label class="form-label">Opening Hours</label><input type="text" id="shop-hours" class="form-input" placeholder="9am&ndash;7pm"></div>
+      </div>
+      <div id="shop-err" style="display:none;color:var(--danger);font-size:0.82rem;margin-top:0.4rem"></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('shop-modal')">Cancel</button><button class="btn btn-primary" id="shop-save-btn" onclick="saveShop()">Add Shop</button></div>
+  </div>
+</div>
+
+<!-- Add/Edit Item modal (vendor) -->
+<div class="modal-overlay" id="item-modal" style="display:none">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-head"><h3 id="item-modal-title">Add Item to Shop</h3><button class="btn btn-ghost" onclick="closeModal('item-modal')">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="item-shop-id"><input type="hidden" id="item-edit-id">
+      <div class="form-group">
+        <label class="form-label">Item Photo</label>
+        <div class="dropzone" onclick="document.getElementById('item-img-input').click()">
+          <div id="item-img-prev"><div style="font-size:1.8rem"></div><div style="font-size:0.83rem">Click to upload item photo</div></div>
+        </div>
+        <input type="file" id="item-img-input" accept="image/*" style="display:none" onchange="previewFile(this,'item-img-prev')">
+      </div>
+      <div class="form-group"><label class="form-label">Item Name *</label><input type="text" id="item-name" class="form-input" placeholder="e.g. Mysore Silk Saree"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Price (&#8377;) *</label><input type="number" id="item-price" class="form-input" placeholder="0.00" min="0" step="0.01"></div>
+        <div class="form-group"><label class="form-label">In Stock</label><select id="item-stock" class="form-select"><option value="1">Yes</option><option value="0">No</option></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Description</label><textarea id="item-desc" class="form-textarea" placeholder="Describe the item&hellip;"></textarea></div>
+      <div id="item-err" style="display:none;color:var(--danger);font-size:0.82rem"></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('item-modal')">Cancel</button><button class="btn btn-primary" id="item-save-btn" onclick="saveItem()">Add Item</button></div>
+  </div>
+</div>
+
+<!-- Shop review modal -->
+<div class="modal-overlay" id="generic-rv-modal" style="display:none">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-head"><h3 id="generic-rv-title">Write a Review</h3><button class="btn btn-ghost" onclick="closeModal('generic-rv-modal')">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="generic-rv-type"><input type="hidden" id="generic-rv-id">
+      <div class="form-group"><label class="form-label">Rating *</label><div class="stars-input" id="generic-stars"></div></div>
+      <div class="form-group"><label class="form-label">Comment</label><textarea id="generic-comment" class="form-textarea"></textarea></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('generic-rv-modal')">Cancel</button><button class="btn btn-primary" onclick="submitGenericReview()">Submit</button></div>
+  </div>
+</div>
+
+<!-- Item review modal (with optional photo) -->
+<div class="modal-overlay" id="item-rv-modal" style="display:none">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-head"><h3 id="item-rv-title">Review this Item</h3><button class="btn btn-ghost" onclick="closeModal('item-rv-modal')">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="item-rv-id">
+      <div class="form-group"><label class="form-label">Rating *</label><div class="stars-input" id="item-rv-stars"></div></div>
+      <div class="form-group"><label class="form-label">Comment</label><textarea id="item-rv-comment" class="form-textarea" placeholder="What did you think of this item?"></textarea></div>
+      <div class="form-group">
+        <label class="form-label">Add a Photo <span style="color:var(--text3);font-weight:400">(optional)</span></label>
+        <div class="dropzone" onclick="document.getElementById('item-rv-photo-input').click()">
+          <div id="item-rv-photo-prev"><div style="font-size:1.6rem"></div><div style="font-size:0.8rem">Click to attach a photo of the item</div></div>
+        </div>
+        <input type="file" id="item-rv-photo-input" accept="image/*" style="display:none" onchange="previewFile(this,'item-rv-photo-prev')">
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('item-rv-modal')">Cancel</button><button class="btn btn-primary" id="item-rv-save-btn" onclick="submitItemReview()">Submit Review</button></div>
+  </div>
+</div>
+
+<script src="/js/app.js"></script>
+<script>
+var slug=new URLSearchParams(window.location.search).get('slug');
+var destId=null, placeStarVal=0, genericStarVal=0, itemRvStarVal=0;
+var getPlaceStar, getGenericStar, getItemRvStar;
+
+if(!slug) document.getElementById('root').innerHTML='<div class="empty" style="padding:8rem"><p>No destination specified</p></div>';
+else loadDest();
+
+function previewFile(input, prevId){
+  var f=input.files[0]; if(!f) return;
+  var reader=new FileReader();
+  reader.onload=function(e){ document.getElementById(prevId).innerHTML='<img src="'+e.target.result+'" style="width:100%;height:120px;object-fit:cover;border-radius:8px">'; };
+  reader.readAsDataURL(f);
+}
+
+function closeModal(id){ document.getElementById(id).style.display='none'; }
+
+async function loadDest(){
+  var res=await api.get('/destinations/'+slug);
+  if(!res.ok){
+    document.getElementById('root').innerHTML='<div class="empty" style="padding:8rem"><p>Destination not found</p><a href="/pages/explore.html" class="btn btn-primary" style="margin-top:1rem">Browse All</a></div>';
+    return;
+  }
+  destId=res.data.id;
+  document.title=res.data.title+' &mdash; Culture Connect';
+  render(res.data);
+}
+
+function render(d){
+  // Use a placeholder div; set text content via JS after innerHTML to avoid emoji corruption
+  var heroImg=d.cover_image
+    ?'<img class="dest-hero-img" src="'+d.cover_image+'" alt="'+d.title+'">'
+    :'<div class="dest-hero-ph" id="hero-icon-ph"></div>';
+
+  var gallery='';
+  if(d.images&&d.images.length){
+    gallery='<div class="info-box"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.9rem"><h3 style="font-size:0.98rem">&#128248; Photo Gallery</h3>'+
+      (Auth.isLoggedIn()?'<button class="btn btn-outline btn-sm" onclick="openAddPhoto()">+ Add Photo</button>':'')+
+      '</div><div class="gallery-grid">'+
+      d.images.map(function(img){
+        var canDel=Auth.isLoggedIn()&&(Auth.role()==='admin'||img.uploaded_by===Auth.getUser().id);
+        return '<div style="position:relative"><img class="gallery-img" src="'+img.image_path+'" onclick="openLightbox(\''+img.image_path+'\')">'+
+          (canDel?'<button onclick="event.stopPropagation();deletePhoto('+img.id+')" style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:var(--danger);color:#fff;font-size:0.7rem">&times;</button>':'')+
+          '</div>';
+      }).join('')+'</div></div>';
+  } else if(Auth.isLoggedIn()){
+    gallery='<div class="info-box"><div style="display:flex;align-items:center;justify-content:space-between"><h3 style="font-size:0.98rem">&#128248; Photo Gallery</h3><button class="btn btn-outline btn-sm" onclick="openAddPhoto()">+ Add Photo</button></div><p style="font-size:0.84rem;color:var(--text3);margin-top:0.6rem">No photos yet &mdash; be the first to add one!</p></div>';
+  }
+
+  var reviewsHtml = d.reviews&&d.reviews.length
+    ? d.reviews.map(function(r){
+        return '<div class="review-card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem">'+
+          '<div style="display:flex;align-items:center;gap:0.55rem"><div class="nav-avatar" style="width:28px;height:28px;font-size:0.68rem">'+(r.user_name||'?').slice(0,2).toUpperCase()+'</div>'+
+          '<div><div style="font-weight:600;font-size:0.84rem">'+r.user_name+'</div><div style="font-size:0.73rem;color:var(--text3)">'+fmtDate(r.created_at)+'</div></div></div>'+
+          '<span style="color:var(--gold);font-size:0.88rem">'+'&#11088;'.repeat(r.rating)+'</span></div>'+
+          (r.comment?'<p style="font-size:0.83rem;color:var(--text2)">'+r.comment+'</p>':'')+'</div>';
+      }).join('')
+    : '<div class="empty"><div class="ico" style="font-size:1.8rem">&#128172;</div><p style="font-size:0.86rem">No reviews yet &mdash; be the first!</p></div>';
+
+  var canEdit = Auth.isLoggedIn(); // Any logged-in user can propose edits; non-admins go to approval queue
+  var canReview = Auth.isLoggedIn();
+
+  // Shops section
+  var shopsHtml = '';
+  if(d.shops && d.shops.length){
+    shopsHtml = d.shops.map(function(s){
+      var canManageShop = Auth.isLoggedIn() && (Auth.role()==='admin' || s.vendor_id===Auth.getUser().id);
+
+      var itemsHtml = (s.items&&s.items.length) ? s.items.map(function(it){
+        var itemReviewsHtml = (it.reviews&&it.reviews.length) ? it.reviews.map(function(ir){
+          return '<div style="background:var(--bg2);border-radius:8px;padding:0.55rem 0.7rem;margin-top:0.4rem;font-size:0.78rem">'+
+            '<div style="display:flex;align-items:center;justify-content:space-between"><strong>'+ir.user_name+'</strong><span style="color:var(--gold)">'+'&#11088;'.repeat(ir.rating)+'</span></div>'+
+            (ir.comment?'<div style="color:var(--text2);margin-top:0.2rem">'+ir.comment+'</div>':'')+
+            (ir.photo_path?'<img src="'+ir.photo_path+'" style="width:60px;height:60px;object-fit:cover;border-radius:6px;margin-top:0.4rem;cursor:pointer" onclick="event.stopPropagation();openLightbox(\''+ir.photo_path+'\')">':'')+
+            '</div>';
+        }).join('') : '';
+
+        return '<div class="item-card" style="margin-bottom:0.5rem;flex-direction:column;align-items:stretch">'+
+          '<div style="display:flex;align-items:center;gap:0.9rem">'+
+          (it.image_path?'<img class="item-img" src="'+it.image_path+'" onclick="openLightbox(\''+it.image_path+'\')" style="cursor:pointer">':'<div class="item-img" style="display:flex;align-items:center;justify-content:center;font-size:1.4rem"></div>')+
+          '<div style="flex:1"><div style="font-weight:600;font-size:0.86rem">'+it.name+(it.in_stock?'':' <span style="color:var(--danger);font-size:0.72rem">(Out of stock)</span>')+'</div>'+
+          (it.description?'<div style="font-size:0.78rem;color:var(--text3)">'+trunc(it.description,60)+'</div>':'')+
+          '<div style="display:flex;align-items:center;gap:0.6rem;margin-top:0.25rem"><span style="font-weight:700;color:var(--saffron);font-size:0.88rem">&#8377;'+Number(it.price).toLocaleString('en-IN')+'</span>'+
+          (it.avg_rating?'<span style="font-size:0.76rem;color:var(--gold)">&#11088; '+it.avg_rating+' ('+it.review_count+')</span>':'')+'</div></div>'+
+          '<div style="display:flex;flex-direction:column;gap:0.3rem">'+
+          (Auth.isLoggedIn()?'<button class="btn btn-ghost btn-sm" onclick="openItemReview('+it.id+',\''+it.name.replace(/'/g,"\\'")+'\')">&#11088; Rate</button>':'')+
+          (canManageShop?'<button class="btn btn-ghost btn-sm" onclick=\'openEditItem('+JSON.stringify(it).replace(/'/g,"&#39;")+',\"'+s.id+'\")\'>Edit</button>':'')+
+          (canManageShop?'<button class="btn btn-ghost btn-sm" onclick="deleteItem('+it.id+')" style="color:var(--danger)">Delete</button>':'')+
+          '</div></div>'+
+          (itemReviewsHtml?'<div style="margin-left:4.6rem">'+itemReviewsHtml+'</div>':'')+
+          '</div>';
+      }).join('') : '<p style="font-size:0.8rem;color:var(--text3);padding:0.5rem 0">No items listed yet.</p>';
+
+      return '<div class="shop-card">'+
+        '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:0.8rem">'+
+        '<div style="display:flex;gap:0.8rem">'+
+        (s.cover_image?'<img src="'+s.cover_image+'" style="width:56px;height:56px;border-radius:10px;object-fit:cover">':'<div style="width:56px;height:56px;border-radius:10px;background:var(--saffronlt);display:flex;align-items:center;justify-content:center;font-size:1.6rem"></div>')+
+        '<div><div style="font-weight:700;font-size:1rem">'+s.shop_name+'</div><div style="font-size:0.78rem;color:var(--text3)">'+s.shop_type+' &middot; by '+s.vendor_name+'</div>'+
+        (s.avg_rating?'<div style="font-size:0.78rem;color:var(--gold);margin-top:0.2rem">&#11088; '+s.avg_rating+' ('+s.review_count+' reviews)</div>':'')+'</div></div>'+
+        '<div style="display:flex;gap:0.4rem;flex-wrap:wrap">'+
+        (Auth.isLoggedIn()?'<button class="btn btn-outline btn-sm" onclick="openGenericReview(\'shop\','+s.id+',\''+s.shop_name.replace(/'/g,"\\'")+'\')">&#11088; Rate Shop</button>':'')+
+        (canManageShop?'<button class="btn btn-primary btn-sm" onclick="openAddItem('+s.id+')">+ Add Item</button>':'')+
+        (canManageShop?'<button class="btn btn-outline btn-sm" onclick=\'openEditShop('+JSON.stringify(s).replace(/'/g,"&#39;")+')\'>Edit Shop</button>':'')+
+        (canManageShop?'<button class="btn btn-ghost btn-sm" onclick="deleteShop('+s.id+')" style="color:var(--danger)">Delete</button>':'')+
+        '</div></div>'+
+        (s.description?'<p style="font-size:0.83rem;color:var(--text2);margin-bottom:0.7rem">'+s.description+'</p>':'')+
+        (s.contact_phone?'<div style="font-size:0.78rem;color:var(--text3);margin-bottom:0.6rem">'+s.contact_phone+(s.opening_hours?' &middot; '+s.opening_hours:'')+'</div>':'')+
+        '<div style="border-top:1px solid var(--border);padding-top:0.7rem">'+itemsHtml+'</div>'+
+        '</div>';
+    }).join('');
+  } else {
+    shopsHtml = '<div class="empty"><p style="font-size:0.86rem">No vendor shops here yet</p></div>';
+  }
+
+  var addShopBtn = Auth.isLoggedIn() && (Auth.role()==='vendor'||Auth.role()==='admin')
+    ? '<button class="btn btn-primary btn-sm" onclick="openAddShop()">+ Add Your Shop Here</button>' : '';
+
+  // Emoji set via textContent after innerHTML to bypass encoding issues
+  function setEmojiEl(id, text) { var e=document.getElementById(id); if(e) e.textContent=text; }
+
+  document.getElementById('root').innerHTML =
+    heroImg+
+    '<div class="container">'+
+    '<div style="padding:0.7rem 0;font-size:0.8rem;color:var(--text3);border-bottom:1px solid var(--border)">'+
+    '<a href="/">Home</a> &rsaquo; <a href="/pages/explore.html">Explore</a> &rsaquo; <a href="/pages/explore.html?cat='+d.cat_slug+'">'+d.cat_name+'</a> &rsaquo; '+d.title+
+    '</div>'+
+    '<div class="dest-layout">'+
+    '<div>'+
+    '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:1.4rem 0;flex-wrap:wrap">'+
+    '<div><span class="cat-badge" id="cat-badge-icon" data-icon="'+encodeURIComponent(d.cat_icon||'')+'"> '+d.cat_name+'</span>'+
+    '<h1 style="font-size:clamp(1.5rem,3vw,2.2rem);margin:0.35rem 0">'+d.title+'</h1>'+
+    '<div style="display:flex;align-items:center;gap:1.1rem;flex-wrap:wrap;margin-top:0.4rem;font-size:0.86rem">'+
+    '<span style="color:var(--text3)">&#128205; '+d.city+', '+(d.state||'Karnataka')+'</span>'+
+    '<span style="color:var(--gold)">&#11088; '+(d.avg_rating||'&mdash;')+' <span style="color:var(--text3)">('+d.review_count+' reviews)</span></span>'+
+    '<span style="color:var(--text3)">'+fmtNum(d.view_count)+' views</span></div></div>'+
+    '<div style="display:flex;gap:0.5rem;flex-wrap:wrap">'+
+    '<button id="bm-btn" class="btn '+(d.bookmarked?'btn-teal':'btn-outline')+' btn-sm" onclick="toggleBm()">'+(d.bookmarked?'&#128278; Saved':'&#128278; Save')+'</button>'+
+    (canEdit?'<a href="/pages/edit-place.html?id='+d.id+'" class="btn btn-outline btn-sm">Edit Place</a>':'')+
+    '</div></div>'+
+    '<div class="info-box"><h3 style="font-size:0.98rem;margin-bottom:0.7rem">About this Place</h3><p style="line-height:1.8;color:var(--text2)">'+d.description+'</p></div>'+
+    gallery+
+    '<div class="info-box">'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.9rem;flex-wrap:wrap;gap:0.5rem">'+
+    '<h3 style="font-size:0.98rem">&#11088; Rate this Place</h3>'+
+    (canReview?'<button class="btn btn-primary btn-sm" onclick="openPlaceReview()">+ Write Review</button>':'<a href="/pages/login.html" class="btn btn-outline btn-sm">Sign in to review</a>')+
+    '</div>'+reviewsHtml+'</div>'+
+    '<div class="info-box">'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.9rem;flex-wrap:wrap;gap:0.5rem">'+
+    '<h3 style="font-size:0.98rem">Shops & Vendors at this Place</h3>'+addShopBtn+'</div>'+
+    shopsHtml+'</div>'+
+    '</div>'+
+    '<aside>'+
+    '<div class="info-box"><h3 style="font-size:0.92rem;margin-bottom:0.9rem">Visitor Info</h3>'+
+    '<div class="info-row"><span class="info-lbl">Entry Fee</span><span>'+((d.entry_fee&&d.entry_fee!=='0')?'&#8377;'+d.entry_fee:'<span style="color:var(--success);font-weight:600">Free</span>')+'</span></div>'+
+    (d.opening_hours?'<div class="info-row"><span class="info-lbl">Hours</span><span>'+d.opening_hours+'</span></div>':'')+
+    '<div class="info-row"><span class="info-lbl">Address</span><span style="line-height:1.5">'+d.address+'</span></div>'+
+    (d.contact_phone?'<div class="info-row"><span class="info-lbl">Phone</span><a href="tel:'+d.contact_phone+'" style="color:var(--saffron)">'+d.contact_phone+'</a></div>':'')+
+    (d.website?'<div class="info-row"><span class="info-lbl">Website</span><a href="'+d.website+'" target="_blank" style="color:var(--saffron)">Visit </a></div>':'')+
+    '</div>'+
+    '<div class="info-box"><h3 style="font-size:0.92rem;margin-bottom:0.7rem">Contributed by</h3>'+
+    '<div style="display:flex;align-items:center;gap:0.65rem"><div class="nav-avatar">'+(d.submitter_name||'?').slice(0,2).toUpperCase()+'</div>'+
+    '<div><div style="font-weight:600;font-size:0.86rem">'+d.submitter_name+'</div><div style="font-size:0.73rem;color:var(--text3)">'+(d.submitted_by_role==='vendor'?'Vendor Partner':d.submitted_by_role==='admin'?'Admin':'Community Member')+'</div></div></div></div>'+
+    '<a href="/pages/explore.html?cat='+d.cat_slug+'" class="btn btn-outline" style="width:100%;justify-content:center;margin-bottom:0.5rem">More '+d.cat_name+' &rarr;</a>'+
+    '<a href="/pages/explore.html" class="btn btn-ghost" style="width:100%;justify-content:center">Browse All</a>'+
+    '</aside></div></div>';
+
+  // Inject emoji safely now that DOM is ready
+  (function(){
+    var ph=document.getElementById('hero-icon-ph');
+    if(ph) ph.textContent=d.cat_icon||'';
+    var cb=document.getElementById('cat-badge-icon');
+    if(cb){ cb.textContent=''; cb.insertAdjacentText('afterbegin',(d.cat_icon?d.cat_icon+' ':'')+d.cat_name); }
+  })();
+
+  getPlaceStar = starsWidget('place-stars', function(v){ placeStarVal=v; });
+}
+
+// -- Bookmark ------------------------------------------------------------------
+async function toggleBm(){
+  if(!Auth.isLoggedIn()){ window.location.href='/pages/login.html?next='+encodeURIComponent(window.location.href); return; }
+  var res=await api.post('/bookmarks/toggle',{destination_id:destId});
+  if(!res.ok){ toast(res.message||'Error','error'); return; }
+  var btn=document.getElementById('bm-btn');
+  if(res.bookmarked){ btn.textContent='&#128278; Saved'; btn.className='btn btn-teal btn-sm'; toast('Saved!','success'); }
+  else { btn.textContent='&#128278; Save'; btn.className='btn btn-outline btn-sm'; toast('Removed','info'); }
+}
+
+// -- Photo upload --------------------------------------------------------------
+function openAddPhoto(){
+  if(!Auth.isLoggedIn()){ window.location.href='/pages/login.html'; return; }
+  var input=document.createElement('input');
+  input.type='file'; input.accept='image/*'; input.multiple=true;
+  input.onchange=async function(){
+    if(!input.files.length) return;
+    var fd=new FormData();
+    Array.from(input.files).forEach(f=>fd.append('images',f));
+    toast('Uploading photos&hellip;','info');
+    var res=await api.upload('/destinations/'+destId+'/images',fd);
+    if(!res.ok){ toast(res.message||'Upload failed','error'); return; }
+    toast('Photos added! &#128248;','success');
+    loadDest();
+  };
+  input.click();
+}
+async function deletePhoto(imgId){
+  if(!confirm('Delete this photo?')) return;
+  var res=await api.del('/destinations/'+destId+'/images/'+imgId);
+  if(!res.ok){ toast(res.message,'error'); return; }
+  toast('Photo deleted','success'); loadDest();
+}
+
+// -- Place review --------------------------------------------------------------
+function openPlaceReview(){
+  if(!Auth.isLoggedIn()){ window.location.href='/pages/login.html'; return; }
+  placeStarVal=0;
+  document.getElementById('place-stars').querySelectorAll('span').forEach(s=>s.classList.remove('on'));
+  document.getElementById('place-comment').value='';
+  document.getElementById('place-rv-modal').style.display='flex';
+}
+async function submitPlaceReview(){
+  if(!placeStarVal){ toast('Please select a rating','error'); return; }
+  var res=await api.post('/reviews/place',{destination_id:destId,rating:placeStarVal,comment:document.getElementById('place-comment').value.trim()});
+  if(!res.ok){ toast(res.message||'Failed','error'); return; }
+  toast('Review submitted!','success'); closeModal('place-rv-modal'); setTimeout(loadDest,600);
+}
+
+// -- Shop add / edit -----------------------------------------------------------
+function openAddShop(){
+  document.getElementById('shop-modal-title').textContent='Add Your Shop Here';
+  document.getElementById('shop-save-btn').textContent='Add Shop';
+  document.getElementById('shop-edit-id').value='';
+  document.getElementById('shop-name').value=''; document.getElementById('shop-type').value='';
+  document.getElementById('shop-desc').value=''; document.getElementById('shop-phone').value=''; document.getElementById('shop-hours').value='';
+  document.getElementById('shop-cover-input').value='';
+  document.getElementById('shop-cover-prev').innerHTML='<div style="font-size:1.8rem"></div><div style="font-size:0.83rem">Click to upload shop image</div>';
+  document.getElementById('shop-err').style.display='none';
+  document.getElementById('shop-modal').style.display='flex';
+}
+function openEditShop(s){
+  document.getElementById('shop-modal-title').textContent='Edit Shop';
+  document.getElementById('shop-save-btn').textContent='Save Changes';
+  document.getElementById('shop-edit-id').value=s.id;
+  document.getElementById('shop-name').value=s.shop_name||'';
+  document.getElementById('shop-type').value=s.shop_type||'';
+  document.getElementById('shop-desc').value=s.description||'';
+  document.getElementById('shop-phone').value=s.contact_phone||'';
+  document.getElementById('shop-hours').value=s.opening_hours||'';
+  document.getElementById('shop-cover-input').value='';
+  document.getElementById('shop-cover-prev').innerHTML = s.cover_image
+    ? '<img src="'+s.cover_image+'" style="width:100%;height:120px;object-fit:cover;border-radius:8px"><div style="font-size:0.75rem;margin-top:0.3rem;color:var(--text3)">Current image &mdash; click to change</div>'
+    : '<div style="font-size:1.8rem"></div><div style="font-size:0.83rem">Click to upload shop image</div>';
+  document.getElementById('shop-err').style.display='none';
+  document.getElementById('shop-modal').style.display='flex';
+}
+async function saveShop(){
+  var name=document.getElementById('shop-name').value.trim();
+  var type=document.getElementById('shop-type').value;
+  if(!name){ document.getElementById('shop-err').textContent='Shop name required'; document.getElementById('shop-err').style.display='block'; return; }
+  if(!type){ document.getElementById('shop-err').textContent='Shop type required'; document.getElementById('shop-err').style.display='block'; return; }
+  var editId=document.getElementById('shop-edit-id').value;
+  var btn=document.getElementById('shop-save-btn'); btn.disabled=true; btn.textContent='Saving&hellip;';
+  var fd=new FormData();
+  if(!editId) fd.append('destination_id',destId);
+  fd.append('shop_name',name); fd.append('shop_type',type);
+  fd.append('description',document.getElementById('shop-desc').value.trim());
+  fd.append('contact_phone',document.getElementById('shop-phone').value.trim());
+  fd.append('opening_hours',document.getElementById('shop-hours').value.trim());
+  var f=document.getElementById('shop-cover-input').files[0];
+  if(f) fd.append('cover_image',f);
+  var res = editId ? await api.putUp('/shops/'+editId,fd) : await api.upload('/shops',fd);
+  btn.disabled=false; btn.textContent=editId?'Save Changes':'Add Shop';
+  if(!res.ok){ document.getElementById('shop-err').textContent=res.message||'Failed'; document.getElementById('shop-err').style.display='block'; return; }
+  toast(editId?'Shop updated!':'Shop added! Pending approval if required.','success'); closeModal('shop-modal'); setTimeout(loadDest,600);
+}
+async function deleteShop(id){
+  if(!confirm('Delete this shop and all its items?')) return;
+  var res=await api.del('/shops/'+id);
+  if(!res.ok){ toast(res.message,'error'); return; }
+  toast('Shop deleted','success'); loadDest();
+}
+
+// -- Item add / edit -----------------------------------------------------------
+function openAddItem(shopId){
+  document.getElementById('item-modal-title').textContent='Add Item to Shop';
+  document.getElementById('item-save-btn').textContent='Add Item';
+  document.getElementById('item-shop-id').value=shopId;
+  document.getElementById('item-edit-id').value='';
+  document.getElementById('item-name').value=''; document.getElementById('item-price').value='';
+  document.getElementById('item-desc').value=''; document.getElementById('item-stock').value='1';
+  document.getElementById('item-img-input').value='';
+  document.getElementById('item-img-prev').innerHTML='<div style="font-size:1.8rem"></div><div style="font-size:0.83rem">Click to upload item photo</div>';
+  document.getElementById('item-err').style.display='none';
+  document.getElementById('item-modal').style.display='flex';
+}
+function openEditItem(it, shopId){
+  document.getElementById('item-modal-title').textContent='Edit Item';
+  document.getElementById('item-save-btn').textContent='Save Changes';
+  document.getElementById('item-shop-id').value=shopId;
+  document.getElementById('item-edit-id').value=it.id;
+  document.getElementById('item-name').value=it.name||'';
+  document.getElementById('item-price').value=it.price||'';
+  document.getElementById('item-desc').value=it.description||'';
+  document.getElementById('item-stock').value=it.in_stock?'1':'0';
+  document.getElementById('item-img-input').value='';
+  document.getElementById('item-img-prev').innerHTML = it.image_path
+    ? '<img src="'+it.image_path+'" style="width:100%;height:120px;object-fit:cover;border-radius:8px"><div style="font-size:0.75rem;margin-top:0.3rem;color:var(--text3)">Current photo &mdash; click to change</div>'
+    : '<div style="font-size:1.8rem"></div><div style="font-size:0.83rem">Click to upload item photo</div>';
+  document.getElementById('item-err').style.display='none';
+  document.getElementById('item-modal').style.display='flex';
+}
+async function saveItem(){
+  var name=document.getElementById('item-name').value.trim();
+  var price=document.getElementById('item-price').value;
+  if(!name){ document.getElementById('item-err').textContent='Item name required'; document.getElementById('item-err').style.display='block'; return; }
+  if(price===''||price<0){ document.getElementById('item-err').textContent='Valid price required'; document.getElementById('item-err').style.display='block'; return; }
+  var editId=document.getElementById('item-edit-id').value;
+  var btn=document.getElementById('item-save-btn'); btn.disabled=true; btn.textContent='Saving&hellip;';
+  var fd=new FormData();
+  if(!editId) fd.append('shop_id',document.getElementById('item-shop-id').value);
+  fd.append('name',name); fd.append('price',price);
+  fd.append('description',document.getElementById('item-desc').value.trim());
+  fd.append('in_stock',document.getElementById('item-stock').value==='1');
+  var f=document.getElementById('item-img-input').files[0];
+  if(f) fd.append('image',f);
+  var res = editId ? await api.putUp('/items/'+editId,fd) : await api.upload('/items',fd);
+  btn.disabled=false; btn.textContent=editId?'Save Changes':'Add Item';
+  if(!res.ok){ document.getElementById('item-err').textContent=res.message||'Failed'; document.getElementById('item-err').style.display='block'; return; }
+  toast(editId?'Item updated!':'Item added!','success'); closeModal('item-modal'); setTimeout(loadDest,600);
+}
+async function deleteItem(id){
+  if(!confirm('Delete this item?')) return;
+  var res=await api.del('/items/'+id);
+  if(!res.ok){ toast(res.message,'error'); return; }
+  toast('Item deleted','success'); loadDest();
+}
+
+// -- Generic review (shop) -----------------------------------------------------
+function openGenericReview(type,id,name){
+  document.getElementById('generic-rv-type').value=type;
+  document.getElementById('generic-rv-id').value=id;
+  document.getElementById('generic-rv-title').textContent='Rate '+name;
+  document.getElementById('generic-comment').value='';
+  genericStarVal=0;
+  document.getElementById('generic-stars').querySelectorAll('span').forEach(s=>s.classList.remove('on'));
+  document.getElementById('generic-rv-modal').style.display='flex';
+}
+async function submitGenericReview(){
+  if(!genericStarVal){ toast('Please select a rating','error'); return; }
+  var type=document.getElementById('generic-rv-type').value;
+  var id=document.getElementById('generic-rv-id').value;
+  var payload={shop_id:id,rating:genericStarVal,comment:document.getElementById('generic-comment').value.trim()};
+  var res=await api.post('/reviews/'+type,payload);
+  if(!res.ok){ toast(res.message||'Failed','error'); return; }
+  toast('Review submitted!','success'); closeModal('generic-rv-modal'); setTimeout(loadDest,600);
+}
+
+// -- Item review (with optional photo) -----------------------------------------
+function openItemReview(itemId, itemName){
+  if(!Auth.isLoggedIn()){ window.location.href='/pages/login.html'; return; }
+  document.getElementById('item-rv-id').value=itemId;
+  document.getElementById('item-rv-title').textContent='Review: '+itemName;
+  document.getElementById('item-rv-comment').value='';
+  document.getElementById('item-rv-photo-input').value='';
+  document.getElementById('item-rv-photo-prev').innerHTML='<div style="font-size:1.6rem"></div><div style="font-size:0.8rem">Click to attach a photo of the item</div>';
+  itemRvStarVal=0;
+  document.getElementById('item-rv-stars').querySelectorAll('span').forEach(s=>s.classList.remove('on'));
+  document.getElementById('item-rv-modal').style.display='flex';
+}
+async function submitItemReview(){
+  if(!itemRvStarVal){ toast('Please select a rating','error'); return; }
+  var btn=document.getElementById('item-rv-save-btn'); btn.disabled=true; btn.textContent='Submitting&hellip;';
+  var fd=new FormData();
+  fd.append('item_id',document.getElementById('item-rv-id').value);
+  fd.append('rating',itemRvStarVal);
+  fd.append('comment',document.getElementById('item-rv-comment').value.trim());
+  var f=document.getElementById('item-rv-photo-input').files[0];
+  if(f) fd.append('photo',f);
+  var res=await api.upload('/reviews/item',fd);
+  btn.disabled=false; btn.textContent='Submit Review';
+  if(!res.ok){ toast(res.message||'Failed','error'); return; }
+  toast('Review submitted!','success'); closeModal('item-rv-modal'); setTimeout(loadDest,600);
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  getGenericStar=starsWidget('generic-stars',function(v){ genericStarVal=v; });
+  getItemRvStar=starsWidget('item-rv-stars',function(v){ itemRvStarVal=v; });
+});
+</script>
+</body>
+</html>

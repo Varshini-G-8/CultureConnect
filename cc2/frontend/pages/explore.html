@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explore &mdash; Culture Connect</title>
+<link rel="stylesheet" href="/css/main.css">
+<style>.explore-top{background:linear-gradient(145deg,#0F0D0B,#2D1800,#083030);padding:3.2rem 0 2.2rem}.explore-top h1{color:#fff}.explore-top p{color:rgba(255,255,255,0.62);margin-top:0.4rem}</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      <svg width="34" height="34" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="20" fill="#E8710A"/><path d="M20 8 C16 10 12 14 13 18 C14 22 18 23 20 26 C22 23 26 22 27 18 C28 14 24 10 20 8Z" fill="#fff" opacity="0.9"/><circle cx="20" cy="21" r="3" fill="#fff" opacity="0.95"/></svg>
+      Culture<span class="accent">Connect</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/pages/explore.html">Explore</a></li>
+      
+    </ul>
+    <div class="nav-right">
+      <button class="theme-btn" onclick="Theme.toggle()"><span id="theme-icon">D</span></button>
+      <div id="nav-actions"></div>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<div style="padding-top:var(--nav-h)">
+  <div class="explore-top">
+    <div class="container">
+      <h1>Explore Karnataka</h1>
+      <p>Browse cultural destinations, hidden gems and local vendor shops</p>
+      <div class="search-bar" style="margin-top:1.4rem;max-width:500px">
+        <input type="text" id="search" placeholder="Search destinations&hellip;" onkeydown="if(event.key==='Enter')go()">
+        <button class="btn btn-primary" onclick="go()">Search</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="explore-body">
+      <aside class="filter-side">
+        <div class="filter-box">
+          <div class="filter-title">Categories</div>
+          <div id="cat-sb"><div class="fcat-row active" data-cat="" onclick="setCat(this,'')">All <span id="all-cnt"></span></div></div>
+        </div>
+        <div class="filter-box">
+          <div class="filter-title">City</div>
+          <input type="text" class="form-input" id="city" placeholder="Filter by city&hellip;" style="font-size:0.84rem" onchange="go()">
+        </div>
+        <div class="filter-box">
+          <div class="filter-title">Sort</div>
+          <select class="form-select" id="sort" style="font-size:0.84rem" onchange="go()">
+            <option value="">Most popular</option><option value="featured">Featured first</option>
+          </select>
+        </div>
+        <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center" onclick="clearF()">Clear Filters</button>
+      </aside>
+      <main>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:0.5rem">
+          <span id="rtxt" style="font-size:0.84rem;color:var(--text3)"></span>
+          <select class="form-select" id="perpage" style="width:auto;font-size:0.84rem" onchange="go()">
+            <option value="12">12 per page</option><option value="24">24 per page</option>
+          </select>
+        </div>
+        <div class="grid-3" id="results"><div class="loader"><div class="spinner"></div></div></div>
+        <div class="pages" id="pager"></div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<script src="/js/app.js"></script>
+<script>
+var state={search:'',cat:'',city:'',sort:'',page:1,limit:12};
+(function(){
+  var p=new URLSearchParams(window.location.search);
+  state.search=p.get('search')||''; state.cat=p.get('cat')||''; state.city=p.get('city')||'';
+  if(p.get('featured')) state.sort='featured';
+  if(state.search) document.getElementById('search').value=state.search;
+  if(state.city) document.getElementById('city').value=state.city;
+  if(state.sort==='featured') document.getElementById('sort').value='featured';
+})();
+
+function setCat(el,slug){
+  state.cat=slug; state.page=1;
+  document.querySelectorAll('.fcat-row').forEach(r=>r.classList.remove('active'));
+  el.classList.add('active'); load();
+}
+function go(){
+  state.search=document.getElementById('search').value.trim();
+  state.city=document.getElementById('city').value.trim();
+  state.sort=document.getElementById('sort').value;
+  state.limit=parseInt(document.getElementById('perpage').value);
+  state.page=1; load();
+}
+function clearF(){
+  state={search:'',cat:'',city:'',sort:'',page:1,limit:12};
+  document.getElementById('search').value=''; document.getElementById('city').value=''; document.getElementById('sort').value='';
+  document.querySelectorAll('.fcat-row').forEach((r,i)=>r.classList.toggle('active',i===0));
+  load();
+}
+async function loadCats(){
+  var res=await api.get('/categories'); if(!res.ok) return;
+  var sb=document.getElementById('cat-sb');
+  document.getElementById('all-cnt').textContent=res.data.reduce((a,c)=>a+parseInt(c.dest_count||0),0);
+  res.data.forEach(function(c){
+    var el=document.createElement('div');
+    el.className='fcat-row'+(state.cat===c.slug?' active':'');
+    el.innerHTML=c.name+' <span style="color:var(--text3);font-size:0.76rem">'+c.dest_count+'</span>';
+    el.onclick=function(){ setCat(this,c.slug); };
+    sb.appendChild(el);
+  });
+}
+async function load(){
+  var grid=document.getElementById('results');
+  grid.innerHTML='<div class="loader"><div class="spinner"></div></div>';
+  var p=new URLSearchParams({page:state.page,limit:state.limit});
+  if(state.search) p.set('search',state.search);
+  if(state.cat) p.set('cat',state.cat);
+  if(state.city) p.set('city',state.city);
+  if(state.sort==='featured') p.set('featured','true');
+  var res=await api.get('/destinations?'+p);
+  if(!res.ok){grid.innerHTML='<div class="empty"><p>Failed to load</p></div>';return;}
+  document.getElementById('rtxt').textContent=fmtNum(res.total)+' destination'+(res.total!==1?'s':'')+' found';
+  if(!res.data.length){grid.innerHTML='<div class="empty"><p>No destinations match your filters</p></div>';document.getElementById('pager').innerHTML='';return;}
+  grid.innerHTML=res.data.map(d=>destCard(d)).join('');
+  var pg='',pages=res.pages;
+  if(pages>1){
+    if(state.page>1) pg+='<div class="page-btn" onclick="gp('+(state.page-1)+')">&lsaquo;</div>';
+    for(var i=1;i<=pages;i++){
+      if(i===1||i===pages||Math.abs(i-state.page)<=1) pg+='<div class="page-btn'+(i===state.page?' on':'')+'" onclick="gp('+i+')">'+i+'</div>';
+      else if(Math.abs(i-state.page)===2) pg+='<div class="page-btn" style="cursor:default">&hellip;</div>';
+    }
+    if(state.page<pages) pg+='<div class="page-btn" onclick="gp('+(state.page+1)+')">&rsaquo;</div>';
+  }
+  document.getElementById('pager').innerHTML=pg;
+}
+function gp(n){state.page=n;load();window.scrollTo({top:200,behavior:'smooth'});}
+loadCats(); load();
+</script>
+</body>
+</html>

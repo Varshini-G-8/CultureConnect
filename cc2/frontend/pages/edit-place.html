@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edit Place &mdash; Culture Connect</title>
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      <svg width="34" height="34" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="20" fill="#E8710A"/><path d="M20 8 C16 10 12 14 13 18 C14 22 18 23 20 26 C22 23 26 22 27 18 C28 14 24 10 20 8Z" fill="#fff" opacity="0.9"/><circle cx="20" cy="21" r="3" fill="#fff" opacity="0.95"/></svg>
+      Culture<span class="accent">Connect</span>
+    </a>
+    <ul class="nav-links" id="nav-links"><li><a href="/">Home</a></li><li><a href="/pages/explore.html">Explore</a></li></ul>
+    <div class="nav-right">
+      <button class="theme-btn" onclick="Theme.toggle()"><span id="theme-icon">D</span></button>
+      <div id="nav-actions"></div>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+<div class="container" style="padding:2.5rem 0 3rem;max-width:720px" id="root">
+  <div class="loader"><div class="spinner"></div></div>
+</div>
+</div>
+
+<script src="/js/app.js"></script>
+<script>
+if(!Auth.isLoggedIn()){ window.location.href='/pages/login.html'; }
+
+var slug=null, destId=new URLSearchParams(window.location.search).get('id');
+var coverFile=null, extraFiles=[];
+
+async function init(){
+  // We need slug; fetch via destinations list since we only have id from contributions
+  var contribs=await api.get('/user/contributions');
+  var found=null;
+  if(contribs.ok) found=contribs.data.find(d=>d.id==destId);
+
+  if(!found){
+    // Might be admin editing someone else's &mdash; try fetch by scanning explore (fallback not ideal but works for demo)
+    document.getElementById('root').innerHTML='<div class="empty"><p>Place not found or you don\'t have permission to edit it</p></div>';
+    return;
+  }
+
+  renderForm(found);
+}
+
+async function loadCats(selectedId){
+  var res=await api.get('/categories');
+  var sel=document.getElementById('cat');
+  if(res.ok) res.data.forEach(c=>{
+    var opt=document.createElement('option');
+    opt.value=c.id; opt.textContent=c.name;
+    if(c.id==selectedId) opt.selected=true;
+    sel.appendChild(opt);
+  });
+}
+
+function renderForm(d){
+  var isAdmin = Auth.role()==='admin';
+  var noticeHtml = isAdmin ? '' : `
+    <div style="background:var(--saffronlt);border:1px solid var(--saffron);border-radius:var(--radius);padding:0.85rem 1rem;margin-bottom:1.2rem;font-size:0.84rem;color:var(--saffron2)">
+      Your changes will be sent to an admin for approval. The live page stays as-is until your edit is approved.
+    </div>`;
+  document.getElementById('root').innerHTML = `
+    <h2 style="margin-bottom:0.3rem">Edit Place</h2>
+    <p style="color:var(--text3);font-size:0.88rem;margin-bottom:1rem">Update details for <strong>${d.title}</strong></p>
+    ${noticeHtml}
+    <div class="info-box" style="padding:1.8rem">
+      <div class="form-group">
+        <label class="form-label">Cover Image</label>
+        <div class="dropzone" onclick="document.getElementById('cover-input').click()">
+          <div id="cover-prev">${d.cover_image?'<img src="'+d.cover_image+'" style="width:100%;height:160px;object-fit:cover;border-radius:8px"><div style="font-size:0.76rem;margin-top:0.4rem;color:var(--text3)">Current cover &mdash; click to change</div>':'<div style="font-size:2rem"></div><div style="font-size:0.85rem">Click to upload cover image</div>'}</div>
+        </div>
+        <input type="file" id="cover-input" accept="image/*" style="display:none" onchange="previewCover(this)">
+      </div>
+      <div class="form-group"><label class="form-label">Title *</label><input type="text" id="title" class="form-input" value="${d.title}"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Category *</label><select id="cat" class="form-select"></select></div>
+        <div class="form-group"><label class="form-label">Entry Fee</label><input type="text" id="fee" class="form-input" value="${d.entry_fee||''}"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Short Description</label><input type="text" id="short" class="form-input" value="${d.short_desc||''}"></div>
+      <div class="form-group"><label class="form-label">Full Description *</label><textarea id="desc" class="form-textarea" style="min-height:130px">${d.description}</textarea></div>
+      <div class="form-group"><label class="form-label">Address *</label><input type="text" id="addr" class="form-input" value="${d.address}"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">City *</label><input type="text" id="city" class="form-input" value="${d.city}"></div>
+        <div class="form-group"><label class="form-label">State</label><input type="text" id="state" class="form-input" value="${d.state||'Karnataka'}"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Contact Phone</label><input type="tel" id="phone" class="form-input" value="${d.contact_phone||''}"></div>
+        <div class="form-group"><label class="form-label">Contact Email</label><input type="email" id="email" class="form-input" value="${d.contact_email||''}"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Opening Hours</label><input type="text" id="hours" class="form-input" value="${d.opening_hours||''}"></div>
+        <div class="form-group"><label class="form-label">Website</label><input type="url" id="web" class="form-input" value="${d.website||''}"></div>
+      </div>
+      <div id="err" style="display:none;color:var(--danger);font-size:0.83rem;margin-top:0.5rem;padding:0.6rem 0.8rem;background:#fce8e8;border-radius:var(--radius)"></div>
+      <div style="display:flex;gap:0.75rem;margin-top:1.2rem">
+        <button class="btn btn-primary" id="save-btn" onclick="saveChanges()">Save Changes</button>
+        <a href="/pages/destination.html?slug=${d.slug}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </div>`;
+  loadCats(d.category_id);
+}
+
+function previewCover(input){
+  coverFile=input.files[0]; if(!coverFile) return;
+  var r=new FileReader();
+  r.onload=function(e){ document.getElementById('cover-prev').innerHTML='<img src="'+e.target.result+'" style="width:100%;height:160px;object-fit:cover;border-radius:8px">'; };
+  r.readAsDataURL(coverFile);
+}
+
+function showErr(m){ var e=document.getElementById('err'); e.textContent=''+m; e.style.display='block'; }
+
+async function saveChanges(){
+  document.getElementById('err').style.display='none';
+  var title=document.getElementById('title').value.trim();
+  var desc=document.getElementById('desc').value.trim();
+  var addr=document.getElementById('addr').value.trim();
+  var city=document.getElementById('city').value.trim();
+  if(!title) return showErr('Title required');
+  if(!desc) return showErr('Description required');
+  if(!addr) return showErr('Address required');
+  if(!city) return showErr('City required');
+
+  var btn=document.getElementById('save-btn'); btn.disabled=true; btn.textContent='Saving&hellip;';
+  var fd=new FormData();
+  fd.append('title',title); fd.append('category_id',document.getElementById('cat').value);
+  fd.append('description',desc); fd.append('short_desc',document.getElementById('short').value.trim());
+  fd.append('address',addr); fd.append('city',city); fd.append('state',document.getElementById('state').value);
+  fd.append('entry_fee',document.getElementById('fee').value);
+  fd.append('opening_hours',document.getElementById('hours').value.trim());
+  fd.append('contact_phone',document.getElementById('phone').value.trim());
+  fd.append('contact_email',document.getElementById('email').value.trim());
+  fd.append('website',document.getElementById('web').value.trim());
+  if(coverFile) fd.append('cover_image',coverFile);
+
+  var res=await api.putUp('/destinations/'+destId,fd);
+  btn.disabled=false; btn.textContent='Save Changes';
+  if(!res.ok) return showErr(res.message||'Failed to save');
+
+  if(res.applied===false){
+    toast('Edit submitted for admin approval &mdash; the live page is unchanged until approved.','success');
+    setTimeout(()=>window.location.href='/pages/profile.html',1400);
+  } else {
+    toast('Place updated!','success');
+    setTimeout(()=>{
+      api.get('/user/contributions').then(r=>{
+        var f=r.data.find(x=>x.id==destId);
+        window.location.href='/pages/destination.html?slug='+(f?f.slug:'');
+      });
+    },800);
+  }
+}
+
+init();
+</script>
+</body>
+</html>
